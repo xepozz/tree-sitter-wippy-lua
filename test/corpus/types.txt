@@ -1,0 +1,319 @@
+==============================
+typed local declaration
+==============================
+
+local x: any = nil
+
+---
+
+(chunk
+  local_declaration: (variable_declaration
+    (variable_list
+      name: (identifier)
+      type: (type_name
+        (identifier)))
+    (expression_list
+      value: (nil))))
+
+==============================
+optional map type on local
+==============================
+
+local m: {[string]: string}? = nil
+
+---
+
+(chunk
+  local_declaration: (variable_declaration
+    (variable_list
+      name: (identifier)
+      type: (optional_type
+        (map_type
+          key: (type_name
+            (identifier))
+          value: (type_name
+            (identifier)))))
+    (expression_list
+      value: (nil))))
+
+==============================
+type alias record with optional fields
+==============================
+
+type Contact = { name: string?, notes: string? }
+
+---
+
+(chunk
+  (type_definition
+    name: (identifier)
+    value: (record_type
+      (record_field
+        name: (identifier)
+        type: (type_name
+          (identifier)))
+      (record_field
+        name: (identifier)
+        type: (type_name
+          (identifier))))))
+
+==============================
+type alias map type
+==============================
+
+type StatusMap = { [string]: string }
+
+---
+
+(chunk
+  (type_definition
+    name: (identifier)
+    value: (map_type
+      key: (type_name
+        (identifier))
+      value: (type_name
+        (identifier)))))
+
+==============================
+type alias array type
+==============================
+
+type Names = {string}
+
+---
+
+(chunk
+  (type_definition
+    name: (identifier)
+    value: (array_type
+      element: (type_name
+        (identifier)))))
+
+==============================
+generic function declaration
+==============================
+
+local function identity<T>(x: T): T return x end
+
+---
+
+(chunk
+  local_declaration: (function_declaration
+    name: (identifier)
+    type_parameters: (type_parameters
+      (type_parameter
+        name: (identifier)))
+    parameters: (parameters
+      (typed_parameter
+        name: (identifier)
+        type: (type_name
+          (identifier))))
+    return_type: (type_name
+      (identifier))
+    body: (block
+      (return_statement
+        (expression_list
+          (identifier))))))
+
+==============================
+generic function expression
+==============================
+
+local f = function<K, V>(k: K, v: V): {key: K, value: V} return {key = k, value = v} end
+
+---
+
+(chunk
+  local_declaration: (variable_declaration
+    (variable_list
+      name: (identifier))
+    (expression_list
+      value: (function_definition
+        type_parameters: (type_parameters
+          (type_parameter
+            name: (identifier))
+          (type_parameter
+            name: (identifier)))
+        parameters: (parameters
+          (typed_parameter
+            name: (identifier)
+            type: (type_name
+              (identifier)))
+          (typed_parameter
+            name: (identifier)
+            type: (type_name
+              (identifier))))
+        return_type: (record_type
+          (record_field
+            name: (identifier)
+            type: (type_name
+              (identifier)))
+          (record_field
+            name: (identifier)
+            type: (type_name
+              (identifier))))
+        body: (block
+          (return_statement
+            (expression_list
+              (table_constructor
+                (field
+                  name: (identifier)
+                  value: (identifier))
+                (field
+                  name: (identifier)
+                  value: (identifier))))))))))
+
+==============================
+as cast expression
+==============================
+
+local r = (v as any).x
+
+---
+
+(chunk
+  local_declaration: (variable_declaration
+    (variable_list
+      name: (identifier))
+    (expression_list
+      value: (dot_index_expression
+        table: (parenthesized_expression
+          (cast_expression
+            expr: (identifier)
+            type: (type_name
+              (identifier))))
+        field: (identifier)))))
+
+==============================
+double-colon cast expression
+==============================
+
+local n = v :: boolean
+
+---
+
+(chunk
+  local_declaration: (variable_declaration
+    (variable_list
+      name: (identifier))
+    (expression_list
+      value: (cast_expression
+        expr: (identifier)
+        type: (type_name
+          (identifier))))))
+
+==============================
+union type annotation
+==============================
+
+local u: string | integer | nil = nil
+
+---
+
+(chunk
+  local_declaration: (variable_declaration
+    (variable_list
+      name: (identifier)
+      type: (union_type
+        (union_type
+          (type_name
+            (identifier))
+          (type_name
+            (identifier)))
+        (primitive_type)))
+    (expression_list
+      value: (nil))))
+
+==============================
+arrow function type param and tuple return
+==============================
+
+local function g(cb: (sql.DB) -> (T?, any)): (T?, any) return cb end
+
+---
+
+(chunk
+  local_declaration: (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (typed_parameter
+        name: (identifier)
+        type: (function_type
+          (function_type_parameter
+            type: (type_name
+              (identifier)
+              (identifier)))
+          return_type: (tuple_type
+            (type_name
+              (identifier))
+            (type_name
+              (identifier))))))
+    return_type: (tuple_type
+      (type_name
+        (identifier))
+      (type_name
+        (identifier)))
+    body: (block
+      (return_statement
+        (expression_list
+          (identifier))))))
+
+==============================
+contextual keywords as field and method names
+==============================
+
+local a = sql.as.null()
+local b = obj.type
+obj:type()
+
+---
+
+(chunk
+  local_declaration: (variable_declaration
+    (variable_list
+      name: (identifier))
+    (expression_list
+      value: (function_call
+        name: (dot_index_expression
+          table: (dot_index_expression
+            table: (identifier)
+            field: (identifier))
+          field: (identifier))
+        arguments: (arguments))))
+  local_declaration: (variable_declaration
+    (variable_list
+      name: (identifier))
+    (expression_list
+      value: (dot_index_expression
+        table: (identifier)
+        field: (identifier))))
+  (function_call
+    name: (method_index_expression
+      table: (identifier)
+      method: (identifier))
+    arguments: (arguments)))
+
+==============================
+fun function type in record field
+==============================
+
+type Pair = { f: fun(x: number): (string, number) }
+
+---
+
+(chunk
+  (type_definition
+    name: (identifier)
+    value: (record_type
+      (record_field
+        name: (identifier)
+        type: (function_type
+          (function_type_parameter
+            name: (identifier)
+            type: (type_name
+              (identifier)))
+          return_type: (tuple_type
+            (type_name
+              (identifier))
+            (type_name
+              (identifier))))))))
